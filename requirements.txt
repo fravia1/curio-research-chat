@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+langchain
+langchain-core
+langchain-openai
+langchain-community
+ddgs
+wikipedia
+arxiv
+xmltodict

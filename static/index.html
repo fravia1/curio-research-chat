@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curio research</title>
+<meta name="claude:search" content="A research news website front end for curious readers. The main area lists recent research articles with a featured story, topic filters and search; a chat panel in the sidebar lets readers ask questions about research. Elegant journal-style layout with a deep ocean blue sidebar, like a science magazine or preprint portal with an assistant.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1420);--ink:light-dark(#0c1726,#e8edf3);--mute:light-dark(#566274,#9aa7b8);--line:light-dark(#e3e7ec,#223044);--soft:light-dark(#f4f6f9,#131d2c);--sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;--serif:"Newsreader",Georgia,serif;--sans:"Hanken Grotesk",system-ui,sans-serif;--side:400px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.wrap{margin-right:var(--side)}
+@media(max-width:1000px){.wrap{margin-right:0}}
+
+/* header */
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{max-width:1080px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.logo{font:500 26px/1 var(--serif);text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo svg{flex:none}
+nav{display:flex;gap:20px;font-size:15px;color:var(--mute);flex-wrap:wrap}
+nav a{text-decoration:none;padding:6px 0}
+nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--pink)}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:0 12px;min-height:42px;border-radius:21px;background:var(--soft);width:min(260px,100%)}
+.search input{border:0;background:none;outline:none;font-size:16px;flex:1;min-height:40px}
+
+main{max-width:1080px;margin:0 auto;padding:0 28px 60px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;align-items:center;padding:40px 0 44px;border-bottom:1px solid var(--line)}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:24px}}
+.kick{font-size:14px;color:var(--mute);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:12px;background:light-dark(#ffe3ec,#3a1a26);color:light-dark(#b0164a,#ff9ab8)}
+.hero h1{font:400 clamp(32px,4.4vw,50px)/1.05 var(--serif);margin:14px 0 14px;letter-spacing:-.01em}
+.hero p{color:var(--mute);font-size:17px;margin:0 0 20px;max-width:60ch}
+.meta{font-size:14px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:22px;background:var(--sea);color:#fff;text-decoration:none;font-weight:500;border:0;cursor:pointer}
+:root:not([data-theme=light]) .btn{background:light-dark(var(--sea),var(--sky));color:light-dark(#fff,var(--sea))}
+.fig{background:var(--sea);border-radius:6px;aspect-ratio:5/4;overflow:hidden;position:relative}
+.fig svg{width:100%;height:100%;display:block}
+.fig figcaption{position:absolute;left:14px;bottom:12px;font-size:13px;color:#cfe6f7}
+
+/* filters */
+.filters{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:28px 0 8px}
+.filters h2{font:400 30px/1.1 var(--serif);margin:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:none;cursor:pointer;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin:4px 0 16px}
+
+/* list */
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:0 32px}
+article{padding:22px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+article h3{font:500 22px/1.2 var(--serif);margin:0}
+article h3 a{text-decoration:none}
+article h3 a:hover{text-decoration:underline;text-decoration-color:var(--pink);text-underline-offset:3px}
+article p{margin:0;color:var(--mute);font-size:15px}
+.row{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--mute);align-items:center}
+.ask{background:none;border:0;padding:0;color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;min-height:32px;text-align:start}
+.ask:hover{color:var(--pink)}
+.empty{color:var(--mute);padding:40px 0}
+
+footer{border-top:1px solid var(--line);padding:24px 28px;max-width:1080px;margin:0 auto;font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* chat sidebar */
+aside{position:fixed;top:0;right:0;bottom:0;width:var(--side);background:var(--sea);color:#eaf4fc;display:flex;flex-direction:column;z-index:10}
+.ch{padding:20px 22px 16px;border-bottom:1px solid #1d3b5c;display:flex;align-items:start;gap:12px}
+.ch h2{font:400 26px/1.1 var(--serif);margin:0}
+.ch p{margin:4px 0 0;font-size:14px;color:#9fc0da}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#ffd0dd;margin-top:8px}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--pink)}
+.x{display:none;margin-left:auto;background:none;border:1px solid #2c4f75;color:#fff;width:44px;height:44px;border-radius:22px;cursor:pointer;font-size:20px;flex:none}
+#msgs{flex:1;overflow-y:auto;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.m{max-width:90%;padding:10px 14px;border-radius:14px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.u{align-self:end;background:var(--sky);color:var(--sea);border-bottom-right-radius:4px}
+.m.b{align-self:start;background:#123254;border-bottom-left-radius:4px}
+.m.b small{display:block;color:#8fb2cf;font-size:12px;margin-top:4px}
+.typing{display:inline-flex;gap:4px}.typing i{width:6px;height:6px;border-radius:50%;background:#8fb2cf;animation:t 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes t{0%,80%,100%{opacity:.3}40%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.typing i{animation:none}}
+.sugg{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.sugg button{text-align:start;background:none;border:1px solid #2c4f75;color:#d6e8f6;border-radius:12px;padding:10px 12px;cursor:pointer;font-size:14px;min-height:44px}
+.sugg button:hover{border-color:var(--sky)}
+form{padding:14px 16px 18px;border-top:1px solid #1d3b5c;display:flex;gap:8px;align-items:end}
+form textarea{flex:1;resize:none;border:1px solid #2c4f75;background:#0e2d4d;border-radius:14px;padding:11px 14px;font-size:16px;line-height:1.4;max-height:140px;color:#fff}
+form textarea::placeholder{color:#7d9db8}
+.send{width:46px;height:46px;border-radius:23px;border:0;background:var(--pink);color:#fff;cursor:pointer;flex:none;display:grid;place-items:center}
+.send:disabled{opacity:.5;cursor:default}
+.fab{display:none;position:fixed;right:18px;bottom:18px;z-index:9;min-height:52px;padding:0 20px;border-radius:26px;border:0;background:var(--sea);color:#fff;font-weight:600;box-shadow:0 8px 24px rgba(10,37,64,.35);cursor:pointer;align-items:center;gap:8px}
+.fab i{width:8px;height:8px;border-radius:50%;background:var(--pink)}
+@media(max-width:1000px){
+  aside{width:min(440px,100%);transform:translateX(100%);transition:transform .25s}
+  aside.open{transform:none;box-shadow:-12px 0 40px rgba(0,0,0,.25)}
+  .x{display:grid;place-items:center}
+  .fab{display:inline-flex}
+}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="bar">
+    <a class="logo" href="#top" aria-label="Curio home">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M18 18l7 7" stroke="#ff5c8a" stroke-width="3" stroke-linecap="round"/></svg>
+      Curio
+    </a>
+    <nav aria-label="Main"><a href="#top" aria-current="page">Latest</a><a href="#top">Topics</a><a href="#top">Collections</a><a href="#top">About</a><a href="/how-it-works">How it works</a></nav>
+    <label class="search"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l4 4" stroke="currentColor" stroke-width="1.6"/></svg><input id="q" type="search" placeholder="Search research" aria-label="Search research"></label>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="feat">
+    <div>
+      <div class="kick"><span class="tag">Featured</span><span>Ocean science</span><span>·</span><span>12 min read</span></div>
+      <h1 id="feat">Deep-sea microbes may store more carbon than we thought</h1>
+      <p>A survey of sediment cores from three ocean basins suggests that slow-growing microbial communities lock away carbon for millennia, changing estimates of how the deep ocean buffers climate.</p>
+      <div class="row" style="margin-bottom:20px"><span>Marine Biogeochemistry Group</span><span>·</span><span>9 Dec 2026</span></div>
+      <button class="btn" type="button" data-ask="Explain the deep-sea microbes and carbon storage study in simple terms">Ask about this study
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+    </div>
+    <figure class="fig" style="margin:0">
+      <svg viewBox="0 0 500 400" preserveAspectRatio="xMidYMid slice" aria-label="Illustration of a sediment core cross-section beneath ocean layers">
+        <defs><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12406b"/><stop offset="1" stop-color="#061a2e"/></linearGradient></defs>
+        <rect width="500" height="400" fill="url(#w)"/>
+        <g fill="none" stroke="#8fd3ff" stroke-opacity=".35"><path d="M0 60 Q125 40 250 60 T500 60"/><path d="M0 110 Q125 92 250 110 T500 110" stroke-opacity=".22"/><path d="M0 160 Q125 145 250 160 T500 160" stroke-opacity=".14"/></g>
+        <path d="M0 270 Q90 250 170 262 T340 255 T500 266 V400 H0Z" fill="#1b3048"/>
+        <path d="M0 300 Q120 285 250 296 T500 292 V400 H0Z" fill="#22394f"/>
+        <path d="M0 335 Q130 322 260 332 T500 328 V400 H0Z" fill="#2a4259"/>
+        <rect x="300" y="200" width="44" height="200" rx="4" fill="#0a2540" stroke="#8fd3ff" stroke-width="2"/>
+        <g fill="#ff5c8a"><circle cx="314" cy="282" r="4"/><circle cx="330" cy="298" r="3"/><circle cx="318" cy="318" r="3.5"/><circle cx="332" cy="340" r="4"/><circle cx="312" cy="362" r="3"/><circle cx="328" cy="380" r="3.5"/></g>
+        <line x1="322" y1="40" x2="322" y2="200" stroke="#8fd3ff" stroke-width="1.5" stroke-dasharray="4 5"/>
+        <g font-family="Hanken Grotesk,sans-serif" font-size="13" fill="#cfe6f7"><text x="356" y="290">microbial mats</text><text x="356" y="350">buried carbon</text><text x="20" y="252">sea floor · 4,200 m</text></g>
+        <g fill="#8fd3ff" opacity=".7"><circle cx="80" cy="200" r="2"/><circle cx="140" cy="180" r="1.5"/><circle cx="210" cy="215" r="2"/><circle cx="420" cy="190" r="1.5"/><circle cx="460" cy="230" r="2"/></g>
+      </svg>
+    </figure>
+  </section>
+
+  <div class="filters">
+    <h2>Recent research</h2>
+    <div class="chips" id="chips" role="group" aria-label="Filter by topic"></div>
+  </div>
+  <p class="note">Sample articles shown for layout.</p>
+  <div class="list" id="list"></div>
+</main>
+
+<footer><span>Curio · research for curious people · <a href="/how-it-works">How it works</a></span><span>Summaries are written for general readers. Always check the original paper.</span></footer>
+</div>
+
+<button class="fab" id="fab" type="button"><i></i>Ask Curio</button>
+
+<aside id="chat" aria-label="Research chat">
+  <div class="ch">
+    <div>
+      <h2>Ask Curio</h2>
+      <p>Questions about a study, a field, or anything you're curious about.</p>
+      <span class="status"><i></i>Under maintenance</span>
+    </div>
+    <button class="x" id="close" type="button" aria-label="Close chat">×</button>
+  </div>
+  <div id="msgs" aria-live="polite"></div>
+  <form id="f">
+    <textarea id="in" rows="1" placeholder="Ask about any research…" aria-label="Your question"></textarea>
+    <button class="send" id="send" aria-label="Send"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  </form>
+</aside>
+
+<script>
+{
+/* ------- Content ------- */
+const ARTICLES=[
+ {t:"Sleep spindles help the brain sort new memories",topic:"Neuroscience",by:"Cognitive Sleep Lab",d:"8 Dec 2026",min:7,s:"Bursts of activity during light sleep appear to tag which experiences get stored long term, according to recordings from 120 volunteers."},
+ {t:"A cheaper catalyst for splitting water into hydrogen",topic:"Chemistry",by:"Materials for Energy Group",d:"7 Dec 2026",min:6,s:"An iron–nickel compound performed close to platinum in lab tests, pointing to lower-cost green hydrogen."},
+ {t:"Why some exoplanets keep their atmospheres",topic:"Astronomy",by:"Planetary Atmospheres Team",d:"5 Dec 2026",min:9,s:"Telescope data from 40 small planets suggest magnetic fields matter less than starlight intensity in stripping air away."},
+ {t:"Language models that explain their own mistakes",topic:"AI",by:"Interpretability Working Group",d:"4 Dec 2026",min:8,s:"A new method lets models point to the step in their reasoning that went wrong, improving self-correction on maths tasks."},
+ {t:"Urban trees cool neighbourhoods more at night",topic:"Climate",by:"City Climate Observatory",d:"3 Dec 2026",min:5,s:"Sensor networks in four cities show that canopy cover lowers night-time heat by up to 3°C, with the biggest gains in dense streets."},
+ {t:"Gut bacteria linked to how we respond to vaccines",topic:"Health",by:"Immunology & Microbiome Unit",d:"1 Dec 2026",min:10,s:"People with more diverse gut microbes produced stronger antibody responses in a year-long study of flu vaccination."},
+ {t:"Quantum sensors spot tiny shifts in gravity",topic:"Physics",by:"Precision Measurement Lab",d:"28 Nov 2026",min:7,s:"Cold-atom interferometers detected underground water movement from the surface, opening uses in geology and archaeology."},
+ {t:"Bees learn faster when flowers are patterned",topic:"Biology",by:"Animal Cognition Group",d:"26 Nov 2026",min:4,s:"Bumblebees picked up rewarding flowers in half the trials when petals carried stripes, hinting at why patterns evolved."},
+ {t:"Small classes, big gains? A 20-year follow-up",topic:"Society",by:"Education Policy Research Centre",d:"24 Nov 2026",min:11,s:"Students from smaller early-grade classes were more likely to finish university, though the effect faded for some groups."}
+];
+const SUGG=["What's new in climate research this week?","Explain the sleep spindles study simply","How do I tell if a study is reliable?"];
+
+/* ------- Chat API ------- */
+// Same server by default. To host the page elsewhere, set API_BASE to your API's address, e.g. "https://api.example.com".
+const API_BASE="";
+const MAINT="Curio's research assistant is under maintenance right now. We'll be back soon. Thanks for your patience!";
+let online=false;
+async function getReply(message, history){
+  if(!online) return MAINT;
+  const r=await fetch(API_BASE+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,history:history.slice(0,-1)})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.detail||"Request failed");
+  return {text:j.reply,tools:j.tool_calls||[]};
+}
+const TOOL_LABEL={duckduckgo_search:"Web search",wikipedia:"Wikipedia",arxiv:"arXiv",pub_med:"PubMed",get_city_weather:"Weather",add_two_number:"Calculator"};
+async function checkApi(){
+  const st=document.querySelector(".status");
+  try{
+    const r=await fetch(API_BASE+"/api/health");const j=await r.json();
+    online=!!(r.ok&&j.key_set);
+  }catch{online=false}
+  st.innerHTML=online?'<i style="background:#5be3a0"></i>Online':'<i></i>Under maintenance';
+}
+checkApi();
+
+/* ------- Articles ------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const topics=["All",...new Set(ARTICLES.map(a=>a.topic))];
+let topic="All";
+function renderChips(){$("chips").innerHTML=topics.map(t=>`<button type="button" aria-pressed="${t===topic}">${esc(t)}</button>`).join("")}
+function render(){
+  const q=$("q").value.trim().toLowerCase();
+  const rows=ARTICLES.filter(a=>(topic==="All"||a.topic===topic)&&(!q||(a.t+" "+a.s+" "+a.topic+" "+a.by).toLowerCase().includes(q)));
+  $("list").innerHTML=rows.length?rows.map(a=>`<article>
+    <div class="row"><span class="tag">${esc(a.topic)}</span><span>${esc(a.d)}</span><span>${a.min} min read</span></div>
+    <h3><a href="#top">${esc(a.t)}</a></h3>
+    <p>${esc(a.s)}</p>
+    <div class="row"><span>${esc(a.by)}</span></div>
+    <button class="ask" type="button" data-ask="${esc("Tell me about: "+a.t)}">Ask about this →</button>
+  </article>`).join(""):`<p class="empty">No articles match that search.</p>`;
+}
+$("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;topic=b.textContent;renderChips();render()};
+$("q").oninput=render;
+renderChips();render();
+
+/* ------- Chat UI ------- */
+const msgs=$("msgs"),inp=$("in"),send=$("send"),aside=$("chat");
+const history=[];
+function bubble(cls,text,note){const d=document.createElement("div");d.className="m "+cls;d.textContent=text;if(note){const s=document.createElement("small");s.textContent=note;d.append(s)}msgs.append(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function welcome(){
+  bubble("b","Hi! I'm Curio. Ask me about a study, a field of research, or how science works.");
+  const s=document.createElement("div");s.className="sugg";
+  s.innerHTML=SUGG.map(x=>`<button type="button">${esc(x)}</button>`).join("");
+  s.onclick=e=>{const b=e.target.closest("button");if(b)submit(b.textContent)};
+  msgs.append(s);
+}
+async function submit(text){
+  text=(text??inp.value).trim();if(!text||send.disabled)return;
+  inp.value="";grow();msgs.querySelector(".sugg")?.remove();
+  bubble("u",text);history.push({role:"user",content:text});
+  send.disabled=true;
+  const t=bubble("b","");t.innerHTML='<span class="typing" aria-label="Typing"><i></i><i></i><i></i></span>';
+  try{
+    const r=await getReply(text,history.slice());
+    const reply=typeof r==="string"?r:r.text;
+    t.textContent=reply;
+    if(r.tools&&r.tools.length){const s=document.createElement("small");s.textContent="Sources checked: "+[...new Set(r.tools.map(c=>TOOL_LABEL[c.name]||c.name))].join(", ");t.append(s)}
+    history.push({role:"assistant",content:reply});
+  }
+  catch(e){t.textContent="Sorry, something went wrong: "+(e.message||"please try again.")}
+  finally{send.disabled=false;msgs.scrollTop=msgs.scrollHeight}
+}
+function grow(){inp.style.height="auto";inp.style.height=Math.min(inp.scrollHeight,140)+"px"}
+inp.oninput=grow;
+inp.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();submit()}};
+$("f").onsubmit=e=>{e.preventDefault();submit()};
+const open=()=>{aside.classList.add("open");inp.focus()};
+$("fab").onclick=open;
+$("close").onclick=()=>aside.classList.remove("open");
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ask]");if(b){open();submit(b.dataset.ask)}});
+welcome();
+}
+</script>
+</body>
+</html>

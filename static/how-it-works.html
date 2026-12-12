@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Curio works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1420);--ink:light-dark(#0c1726,#e8edf3);--mute:light-dark(#566274,#9aa7b8);--line:light-dark(#e3e7ec,#223044);--soft:light-dark(#f4f6f9,#131d2c);--sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;--hi:light-dark(#e6f1fb,#14324f);--serif:"Newsreader",Georgia,serif;--sans:"Hanken Grotesk",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip}
+a{color:inherit;text-decoration-color:var(--pink);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+header{border-bottom:1px solid var(--line)}
+.bar{max-width:880px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.logo{font:500 26px/1 var(--serif);text-decoration:none;display:flex;align-items:center;gap:10px}
+.back{margin-left:auto;font-size:15px;color:var(--mute)}
+.hero{background:var(--sea);color:#eaf4fc}
+.hero div{max-width:880px;margin:0 auto;padding:44px 24px 40px}
+.hero h1{font:400 clamp(34px,5vw,50px)/1.05 var(--serif);margin:0 0 14px}
+.hero p{margin:0;color:#b9d3e8;max-width:62ch;font-size:18px}
+nav.toc{max-width:880px;margin:0 auto;padding:14px 24px;display:flex;gap:8px 18px;flex-wrap:wrap;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line)}
+nav.toc a{text-decoration:none;padding:6px 0}
+main{max-width:880px;margin:0 auto;padding:8px 24px 64px}
+h2{font:400 30px/1.15 var(--serif);margin:48px 0 12px}
+h3{font-size:17px;margin:24px 0 6px}
+p{margin:0 0 14px;max-width:70ch}
+ol,ul{padding-left:22px;margin:0 0 14px}li{margin:4px 0;max-width:68ch}
+code{font:14px/1.4 ui-monospace,Menlo,monospace;background:var(--soft);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto;margin:0 0 16px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:var(--soft)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:light-dark(#ffe3ec,#3a1a26);color:light-dark(#b0164a,#ff9ab8)}
+/* flow diagram */
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);gap:0;align-items:center;margin:20px 0 8px}
+.node{border:1.5px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--bg)}
+.node b{display:block;font-size:16px}.node span{display:block;color:var(--mute);font-size:14px}
+.node.main{border-color:var(--sky);background:var(--hi);border-width:2px}
+.v{display:flex;justify-content:space-around;height:56px;font-size:13px;color:var(--mute)}
+.v span{display:flex;align-items:center;gap:6px}
+.h{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute);padding:0 8px;text-align:center}
+.h i{display:block;height:1.5px;background:var(--mute);position:relative;font-style:normal}
+.cap{font-size:14px;color:var(--mute)}
+@media(max-width:640px){.flow{grid-template-columns:minmax(0,1fr)}.h{flex-direction:row;justify-content:center;padding:10px 0}.h i{display:none}.empty{display:none}}
+footer{border-top:1px solid var(--line);max-width:880px;margin:0 auto;padding:22px 24px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="logo" href="/"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M18 18l7 7" stroke="#ff5c8a" stroke-width="3" stroke-linecap="round"/></svg>Curio</a>
+  <a class="back" href="/">← Back to Curio</a>
+</div></header>
+
+<section class="hero"><div>
+  <h1>How Curio works</h1>
+  <p>Ask Curio answers questions by calling tools in a loop: the model decides what to look up, the server runs the lookup, and the results go back to the model until it can answer.</p>
+</div></section>
+
+<nav class="toc" aria-label="On this page"><a href="#flow">How a question flows</a><a href="#loop">The tool loop</a><a href="#tools">Tools</a><a href="#versions">Two versions</a><a href="#privacy">Privacy and the API key</a><a href="#maintainer">For the maintainer</a></nav>
+
+<main>
+<h2 id="flow">How a question flows</h2>
+<p>A question loops between the model and the tools until it can be answered.</p>
+<div class="flow" role="img" aria-label="Browser sends a question through the public link to the Curio server, which loops between MiniMax and the tools, then returns the answer">
+  <div class="node"><b>Your browser</b><span>Curio page with the Ask Curio chat. Sends your question and the earlier turns.</span></div><div class="empty"></div><div class="empty"></div>
+  <div class="v"><span>↓ question</span><span>↑ answer</span></div><div class="empty"></div><div class="empty"></div>
+  <div class="node"><b>Public link</b><span>A Cloudflare tunnel that forwards to the server.</span></div><div class="empty"></div><div class="empty"></div>
+  <div class="v"><span>↓ question</span><span>↑ answer</span></div><div class="empty"></div><div class="empty"></div>
+  <div class="node main"><b>Curio server</b><span>Holds the API key. Runs the tool loop, up to 6 rounds. Returns the answer and the tools used.</span></div>
+  <div class="h"><span>prompt + tools →</span><i></i><span>← reply</span></div>
+  <div class="node"><b>MiniMax 3.1 Flash</b><span>Writes an answer, or asks for tools with the arguments it chooses.</span></div>
+  <div class="v"><span>↓ run tools</span><span>↑ results</span></div><div class="empty"></div><div class="empty"></div>
+  <div class="node"><b>Tools</b><span>Web search, Wikipedia, arXiv, PubMed, weather and add.</span></div><div class="empty"></div><div class="empty"></div>
+</div>
+<p class="cap">Only the server ever holds the API key. Your browser talks to the server, never to MiniMax directly.</p>
+
+<h2 id="loop">The tool loop</h2>
+<p>Every question runs through the same loop:</p>
+<ol>
+<li>The page sends your question and the earlier chat turns to the server.</li>
+<li>The server builds a prompt: its instructions, the earlier turns, your question, and the results of any tools already run for this question.</li>
+<li>It sends the prompt to the model with the list of tools it may use.</li>
+<li>If the model replies with an answer and no tool requests, that answer comes back to you.</li>
+<li>If the model asks for tools, the server runs each one. A tool that fails reports "No output found" instead of breaking the chat.</li>
+<li>The results are added to the prompt and the loop goes back to step 3.</li>
+<li>After 6 rounds it stops and suggests a narrower question, so it can never run forever.</li>
+</ol>
+<p>Under each answer, a "Sources checked" line names the tools that were used. The model is asked to use at most 3 tools per question and to write plainly for a general reader.</p>
+
+<h2 id="tools">Tools the model can use</h2>
+<div class="scroll"><table>
+<thead><tr><th>Tool</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Web search</td><td>Searches the web with DuckDuckGo</td></tr>
+<tr><td>Wikipedia</td><td>Looks up Wikipedia articles</td></tr>
+<tr><td>arXiv</td><td>Searches arXiv research papers</td></tr>
+<tr><td>PubMed</td><td>Searches PubMed medical research</td></tr>
+<tr><td>Weather</td><td>Sample weather for Delhi, Mumbai or Bengaluru (fixed demo data, not live)</td></tr>
+<tr><td>Add</td><td>Adds two numbers</td></tr>
+</tbody></table></div>
+<p>The articles listed on the Curio home page are sample content for testing the layout.</p>
+
+<h2 id="versions">Two versions</h2>
+<p>Curio also has a version that runs inside Claude. Both share the same page design.</p>
+<div class="scroll"><table>
+<thead><tr><th></th><th>This version</th><th>Claude version</th></tr></thead>
+<tbody>
+<tr><td>Model</td><td>MiniMax 3.1 Flash</td><td>Claude, on each tester's own account</td></tr>
+<tr><td>Sign-in</td><td>None</td><td>A Claude account</td></tr>
+<tr><td>Research search</td><td>Web, Wikipedia, arXiv, PubMed</td><td>Articles on the page only</td></tr>
+<tr><td>Availability</td><td>While the host computer is on</td><td>Any time</td></tr>
+</tbody></table></div>
+
+<h2 id="privacy">Privacy and the API key</h2>
+<ul>
+<li>The API key stays on the server. This page, the chat page and the API never send it to your browser.</li>
+<li>Your questions and the earlier turns of your chat go to the server, then to MiniMax and to the search tools the model chooses.</li>
+<li>The server keeps no chat history: it only sees what the page sends with each question. Reloading the page starts a new chat.</li>
+<li>Don't type personal or sensitive information into the chat.</li>
+</ul>
+
+<h2 id="maintainer">For the maintainer</h2>
+<h3>Run the server</h3>
+<p>From the <code>curio-api</code> folder, with the key in <code>.env</code> as <code>MINIMAX_API_KEY=</code>:</p>
+<p><code>.venv/bin/uvicorn app:app --port 8010 --reload --reload-include .env</code></p>
+<h3>Public link</h3>
+<p><code>cloudflared tunnel --url http://localhost:8010</code> prints a new trycloudflare.com address each time it starts. It works only while the computer is awake and both commands are running. For a lasting link, deploy the folder to a host such as Render with <code>render.yaml</code> and set the key in the host's settings.</p>
+<h3>Settings in .env</h3>
+<div class="scroll"><table>
+<thead><tr><th>Setting</th><th>Default</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>CURIO_MODEL</code></td><td>MiniMax-M3.1-Flash</td><td>Model id</td></tr>
+<tr><td><code>MINIMAX_BASE_URL</code></td><td>https://api.minimax.io/v1</td><td>MiniMax address</td></tr>
+<tr><td><code>CURIO_MAX_ROUNDS</code></td><td>6</td><td>Most model calls per question</td></tr>
+<tr><td><code>CURIO_MAX_HISTORY</code></td><td>20</td><td>Earlier turns sent with each question</td></tr>
+<tr><td><code>CURIO_ALLOWED_ORIGINS</code></td><td>*</td><td>Websites allowed to call the API</td></tr>
+</tbody></table></div>
+<h3>Troubleshooting</h3>
+<div class="scroll"><table>
+<thead><tr><th>Problem</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Chat badge says Under maintenance</td><td>Add the key to .env and check the server is running</td></tr>
+<tr><td>Model error on the first question</td><td>Set <code>CURIO_MODEL=MiniMax-M3.1-Flash-Preview</code></td></tr>
+<tr><td>"command not found: uvicorn"</td><td>Use <code>.venv/bin/uvicorn</code> from the curio-api folder</td></tr>
+<tr><td>"Address already in use"</td><td>Use another port, such as 8010</td></tr>
+<tr><td>Public link shows an error page</td><td>Wake the computer, restart the server and tunnel, share the new link</td></tr>
+</tbody></table></div>
+<p>API: <code>POST /api/chat</code> with <code>{"message", "history"}</code> returns <code>{"reply", "tool_calls"}</code>. <code>GET /api/health</code> reports the model and whether a key is set.</p>
+</main>
+<footer>Curio · research for curious people · <a href="/">Back to Curio</a></footer>
+</body>
+</html>
