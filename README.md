@@ -167,3 +167,7 @@ does, its arguments, and what it returns.
 | Badge says Under maintenance | Add your key to `.env`, save, and check the server is running |
 | Model error on the first question | Set `CURIO_MODEL=MiniMax-M3.1-Flash-Preview` |
 | Reply says it couldn't finish | The 6-round limit was hit: ask a narrower question or raise `CURIO_MAX_ROUNDS` |
+
+## License
+
+[MIT](LICENSE): free to use, change and share, with the copyright notice kept.
