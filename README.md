@@ -1,5 +1,7 @@
 # Curio: a research chat with tool calling
 
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Ffravia1%2Fcurio-research-chat&env=MINIMAX_API_KEY&envDescription=Your%20MiniMax%20API%20key%20from%20platform.minimax.io&project-name=curio-research-chat)
+
 Curio is a small research news site with an **Ask Curio** chat. The chat answers questions with a
 tool-calling loop: the model decides which tools to use, the server runs them, and the results go
 back to the model until it can answer.
@@ -91,7 +93,18 @@ save `app.py` or `.env`.
 
 ## Share it with testers
 
-### A lasting link: deploy to Render
+### A lasting link: deploy to Vercel
+
+1. Click **Deploy with Vercel** at the top of this page and sign in to Vercel with GitHub.
+2. Vercel copies this repository to your GitHub account and asks for `MINIMAX_API_KEY`: paste your key. Vercel stores it as a secret, not in the code.
+3. Click **Deploy**. After a minute or two you get a `https://…vercel.app` address to share.
+
+Already have the code in your own GitHub account? On [vercel.com/new](https://vercel.com/new), import the
+repository, add `MINIMAX_API_KEY` under **Environment Variables**, and deploy. Vercel detects `app.py` as a
+FastAPI app; no extra configuration is needed. To change the key later: project **Settings → Environment
+Variables**, then redeploy.
+
+### Or deploy to Render
 
 1. Fork or push this repository to your GitHub account.
 2. On [render.com](https://render.com), choose **New → Blueprint** and pick the repository. Render reads `render.yaml`.
